@@ -29,9 +29,9 @@
   }
   <div class="view-switch" role="group" aria-label="Вид списка">
     <button class="button" type="button" [attr.aria-pressed]="view() === 'table'"
-      (click)="view.set('table')">Таблица</button>
+      (click)="setView('table')">Таблица</button>
     <button class="button" type="button" [attr.aria-pressed]="view() === 'cards'"
-      (click)="view.set('cards')">Карточки</button>
+      (click)="setView('cards')">Карточки</button>
   </div>
 </div>
 
@@ -63,7 +63,7 @@
       <tbody>
         @for (row of visibleRows(); track row.id) {
           <tr>
-            <td><a [routerLink]="[row.id]" [attr.aria-label]="'Открыть запись № ' + row.id">{{ row.id }}</a></td>
+            <td><a class="record-id" [routerLink]="[row.id]" [attr.aria-label]="'Открыть запись № ' + row.id">{{ row.id }}</a></td>
             @for (field of columns; track field.key; let first = $first) {
               <td>
                 @if (first) {
@@ -90,7 +90,14 @@
         <h2><a [routerLink]="[row.id]">{{ value(row, columns[0]) }}</a></h2>
         <dl>
           @for (field of columns.slice(1); track field.key) {
-            <div><dt>{{ field.label }}</dt><dd>{{ value(row, field) }}</dd></div>
+            <div>
+              <dt>{{ field.label }}</dt>
+              <dd>
+                <span [class.result]="field.type === 'status'" [class.passed]="field.type === 'status' && row['passed']">
+                  {{ value(row, field) }}
+                </span>
+              </dd>
+            </div>
           }
         </dl>
         @if (auth.isAdmin) {

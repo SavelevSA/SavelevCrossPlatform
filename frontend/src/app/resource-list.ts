@@ -6,6 +6,8 @@ import { ApiService, Catalogs, errorMessage, Resource, Row } from './api';
 import { AuthService } from './auth';
 import { displayValue, Field, resources } from './resources';
 
+type ListView = 'table' | 'cards';
+
 @Component({
   selector: 'app-resource-list',
   imports: [RouterLink, NgTemplateOutlet],
@@ -15,13 +17,14 @@ export class ResourceList implements OnInit {
   readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   readonly resource = inject(ActivatedRoute).snapshot.data['resource'] as Resource;
+  private readonly viewKey = `lab-list-view:${this.resource}`;
   readonly definition = resources[this.resource];
   readonly columns = this.definition.fields.filter(field => !field.detailsOnly);
   readonly rows = signal<Row[]>([]);
   readonly catalogs = signal<Catalogs | undefined>(undefined);
   readonly search = signal('');
   readonly filter = signal('');
-  readonly view = signal<'table' | 'cards'>('table');
+  readonly view = signal<ListView>(sessionStorage.getItem(this.viewKey) === 'cards' ? 'cards' : 'table');
   readonly sort = signal({ key: 'id', direction: 1 });
   readonly loading = signal(true);
   readonly deleting = signal(false);
@@ -68,6 +71,11 @@ export class ResourceList implements OnInit {
 
   value(row: Row, field: Field): string {
     return displayValue(row, field, this.catalogs());
+  }
+
+  setView(view: ListView): void {
+    this.view.set(view);
+    sessionStorage.setItem(this.viewKey, view);
   }
 
   sortBy(key: string): void {
