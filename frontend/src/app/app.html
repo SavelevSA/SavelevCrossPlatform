@@ -1,5 +1,5 @@
 <header class="site-header">
-  <div class="container header-row">
+  <div class="header-row">
     <a class="brand" routerLink="/lab-works">
       <img src="logo.svg" width="36" height="36" alt="">
       Лабораторный журнал
@@ -13,12 +13,14 @@
       }
     </div>
   </div>
-  <nav class="container menu" aria-label="Основное меню">
-    <a routerLink="/lab-works" routerLinkActive="active">Лабораторные работы</a>
-    <a routerLink="/teachers" routerLinkActive="active">Преподаватели</a>
-    <a routerLink="/classrooms" routerLinkActive="active">Аудитории</a>
-    <a routerLink="/reports" routerLinkActive="active">Отчёты</a>
-    <a routerLink="/queries" routerLinkActive="active">Запросы</a>
+  <nav class="nav-band" aria-label="Основное меню">
+    <div class="container menu">
+      <a routerLink="/lab-works" routerLinkActive="active" ariaCurrentWhenActive="page">Лабораторные работы</a>
+      <a routerLink="/teachers" routerLinkActive="active" ariaCurrentWhenActive="page">Преподаватели</a>
+      <a routerLink="/classrooms" routerLinkActive="active" ariaCurrentWhenActive="page">Аудитории</a>
+      <a routerLink="/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Отчёты</a>
+      <a routerLink="/queries" routerLinkActive="active" ariaCurrentWhenActive="page">Запросы</a>
+    </div>
   </nav>
 </header>
 

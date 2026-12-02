@@ -5,108 +5,110 @@
   }
 </div>
 
-<div class="panel toolbar">
-  <label>
-    Поиск
-    <input type="search" placeholder="Поиск по записям" #searchInput
-      [value]="search()" (input)="search.set(searchInput.value)">
-  </label>
-  @if (resource !== 'classrooms') {
+<div class="panel journal-panel">
+  <div class="toolbar">
     <label>
-      {{ resource === 'reports' ? 'Результат' : 'Дисциплина' }}
-      <select #filterInput [value]="filter()" (change)="filter.set(filterInput.value)">
-        <option value="">Все</option>
-        @if (resource === 'reports') {
-          <option value="true">Зачтён</option>
-          <option value="false">Не зачтён</option>
-        } @else {
-          @for (discipline of disciplines(); track discipline) {
-            <option [value]="discipline">{{ discipline }}</option>
-          }
-        }
-      </select>
+      Поиск
+      <input type="search" placeholder="Поиск по записям" #searchInput
+        [value]="search()" (input)="search.set(searchInput.value)">
     </label>
-  }
-  <div class="view-switch" role="group" aria-label="Вид списка">
-    <button class="button" type="button" [attr.aria-pressed]="view() === 'table'"
-      (click)="setView('table')">Таблица</button>
-    <button class="button" type="button" [attr.aria-pressed]="view() === 'cards'"
-      (click)="setView('cards')">Карточки</button>
+    @if (resource !== 'classrooms') {
+      <label>
+        {{ resource === 'reports' ? 'Результат' : 'Дисциплина' }}
+        <select #filterInput [value]="filter()" (change)="filter.set(filterInput.value)">
+          <option value="">Все</option>
+          @if (resource === 'reports') {
+            <option value="true">Зачтён</option>
+            <option value="false">Не зачтён</option>
+          } @else {
+            @for (discipline of disciplines(); track discipline) {
+              <option [value]="discipline">{{ discipline }}</option>
+            }
+          }
+        </select>
+      </label>
+    }
+    <div class="view-switch" role="group" aria-label="Вид списка">
+      <button class="button" type="button" [attr.aria-pressed]="view() === 'table'"
+        (click)="setView('table')">Таблица</button>
+      <button class="button" type="button" [attr.aria-pressed]="view() === 'cards'"
+        (click)="setView('cards')">Карточки</button>
+    </div>
   </div>
-</div>
 
-@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-@if (loading()) {
-  <p class="panel" role="status">Загрузка…</p>
-} @else if (visibleRows().length === 0) {
-  @if (!error()) { <p class="panel">{{ rows().length ? 'По вашим условиям ничего не найдено.' : 'Записей пока нет.' }}</p> }
-} @else if (view() === 'table') {
-  <div class="table-wrap">
-    <table [attr.aria-label]="definition.title">
-      <thead>
-        <tr>
-          <th scope="col" [attr.aria-sort]="sortState('id')">
-            <button type="button" (click)="sortBy('id')">
-              № <span aria-hidden="true">{{ sortState('id') === 'ascending' ? '↑' : sortState('id') === 'descending' ? '↓' : '↕' }}</span>
-            </button>
-          </th>
-          @for (field of columns; track field.key) {
-            <th scope="col" [attr.aria-sort]="sortState(field.key)">
-              <button type="button" (click)="sortBy(field.key)">
-                {{ field.label }} <span aria-hidden="true">{{ sortState(field.key) === 'ascending' ? '↑' : sortState(field.key) === 'descending' ? '↓' : '↕' }}</span>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (loading()) {
+    <p class="list-message" role="status">Загрузка…</p>
+  } @else if (visibleRows().length === 0) {
+    @if (!error()) { <p class="list-message">{{ rows().length ? 'По вашим условиям ничего не найдено.' : 'Записей пока нет.' }}</p> }
+  } @else if (view() === 'table') {
+    <div class="table-wrap">
+      <table [attr.aria-label]="definition.title">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="sortState('id')">
+              <button type="button" (click)="sortBy('id')">
+                № <span aria-hidden="true">{{ sortState('id') === 'ascending' ? '↑' : sortState('id') === 'descending' ? '↓' : '↕' }}</span>
               </button>
             </th>
+            @for (field of columns; track field.key) {
+              <th scope="col" [attr.aria-sort]="sortState(field.key)">
+                <button type="button" (click)="sortBy(field.key)">
+                  {{ field.label }} <span aria-hidden="true">{{ sortState(field.key) === 'ascending' ? '↑' : sortState(field.key) === 'descending' ? '↓' : '↕' }}</span>
+                </button>
+              </th>
+            }
+            @if (auth.isAdmin) { <th scope="col">Действия</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visibleRows(); track row.id) {
+            <tr>
+              <td><a class="record-id" [routerLink]="[row.id]" [attr.aria-label]="'Открыть запись № ' + row.id">{{ row.id }}</a></td>
+              @for (field of columns; track field.key; let first = $first) {
+                <td>
+                  @if (first) {
+                    <a [routerLink]="[row.id]">{{ value(row, field) }}</a>
+                  } @else {
+                    <span [class.result]="field.type === 'status'" [class.passed]="field.type === 'status' && row['passed']">
+                      {{ value(row, field) }}
+                    </span>
+                  }
+                </td>
+              }
+              @if (auth.isAdmin) {
+                <td><ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: row }"></ng-container></td>
+              }
+            </tr>
           }
-          @if (auth.isAdmin) { <th scope="col">Действия</th> }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of visibleRows(); track row.id) {
-          <tr>
-            <td><a class="record-id" [routerLink]="[row.id]" [attr.aria-label]="'Открыть запись № ' + row.id">{{ row.id }}</a></td>
-            @for (field of columns; track field.key; let first = $first) {
-              <td>
-                @if (first) {
-                  <a [routerLink]="[row.id]">{{ value(row, field) }}</a>
-                } @else {
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="card-grid">
+      @for (row of visibleRows(); track row.id) {
+        <article class="panel record-card">
+          <h2><a [routerLink]="[row.id]">{{ value(row, columns[0]) }}</a></h2>
+          <dl>
+            @for (field of columns.slice(1); track field.key) {
+              <div>
+                <dt>{{ field.label }}</dt>
+                <dd>
                   <span [class.result]="field.type === 'status'" [class.passed]="field.type === 'status' && row['passed']">
                     {{ value(row, field) }}
                   </span>
-                }
-              </td>
+                </dd>
+              </div>
             }
-            @if (auth.isAdmin) {
-              <td><ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: row }"></ng-container></td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-} @else {
-  <div class="card-grid">
-    @for (row of visibleRows(); track row.id) {
-      <article class="panel record-card">
-        <h2><a [routerLink]="[row.id]">{{ value(row, columns[0]) }}</a></h2>
-        <dl>
-          @for (field of columns.slice(1); track field.key) {
-            <div>
-              <dt>{{ field.label }}</dt>
-              <dd>
-                <span [class.result]="field.type === 'status'" [class.passed]="field.type === 'status' && row['passed']">
-                  {{ value(row, field) }}
-                </span>
-              </dd>
-            </div>
+          </dl>
+          @if (auth.isAdmin) {
+            <ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: row }"></ng-container>
           }
-        </dl>
-        @if (auth.isAdmin) {
-          <ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: row }"></ng-container>
-        }
-      </article>
-    }
-  </div>
-}
+        </article>
+      }
+    </div>
+  }
+</div>
 
 <ng-template #rowActions let-row>
   <div class="actions">

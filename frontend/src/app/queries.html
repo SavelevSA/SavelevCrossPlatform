@@ -1,77 +1,79 @@
 <h1>Запросы</h1>
-<form class="panel toolbar queries-toolbar" (submit)="run($event)">
-  <label>
-    Запрос
-    <select #queryInput [value]="query()" [disabled]="loading()" (change)="selectQuery(queryInput.value)">
-      <option value="details">Подробный список отчётов</option>
-      <option value="failed">Незачтённые отчёты со студентами</option>
-      <option value="teacher">Работы по преподавателю</option>
-      <option value="classroom">Работы по аудитории</option>
-    </select>
-  </label>
-  @switch (query()) {
-    @case ('details') {
-      <label>
-        Результат
-        <select #passedInput [value]="passed()" [disabled]="loading()" (change)="passed.set(passedInput.value)">
-          <option value="">Все</option>
-          <option value="true">Зачтён</option>
-          <option value="false">Не зачтён</option>
-        </select>
-      </label>
+<div class="panel journal-panel">
+  <form class="toolbar queries-toolbar" (submit)="run($event)">
+    <label>
+      Запрос
+      <select #queryInput [value]="query()" [disabled]="loading()" (change)="selectQuery(queryInput.value)">
+        <option value="details">Подробный список отчётов</option>
+        <option value="failed">Незачтённые отчёты со студентами</option>
+        <option value="teacher">Работы по преподавателю</option>
+        <option value="classroom">Работы по аудитории</option>
+      </select>
+    </label>
+    @switch (query()) {
+      @case ('details') {
+        <label>
+          Результат
+          <select #passedInput [value]="passed()" [disabled]="loading()" (change)="passed.set(passedInput.value)">
+            <option value="">Все</option>
+            <option value="true">Зачтён</option>
+            <option value="false">Не зачтён</option>
+          </select>
+        </label>
+      }
+      @case ('teacher') {
+        <label>
+          Преподаватель
+          <select #teacherInput [value]="referenceId()" [disabled]="loading()" (change)="referenceId.set(teacherInput.value)">
+            <option value="">Выберите преподавателя</option>
+            @for (teacher of teachers(); track teacher.id) {
+              <option [value]="teacher.id">{{ teacher['name'] }}</option>
+            }
+          </select>
+        </label>
+      }
+      @case ('classroom') {
+        <label>
+          Аудитория
+          <select #classroomInput [value]="referenceId()" [disabled]="loading()" (change)="referenceId.set(classroomInput.value)">
+            <option value="">Выберите аудиторию</option>
+            @for (classroom of classrooms(); track classroom.id) {
+              <option [value]="classroom.id">{{ classroom['number'] }}</option>
+            }
+          </select>
+        </label>
+      }
     }
-    @case ('teacher') {
-      <label>
-        Преподаватель
-        <select #teacherInput [value]="referenceId()" [disabled]="loading()" (change)="referenceId.set(teacherInput.value)">
-          <option value="">Выберите преподавателя</option>
-          @for (teacher of teachers(); track teacher.id) {
-            <option [value]="teacher.id">{{ teacher['name'] }}</option>
-          }
-        </select>
-      </label>
-    }
-    @case ('classroom') {
-      <label>
-        Аудитория
-        <select #classroomInput [value]="referenceId()" [disabled]="loading()" (change)="referenceId.set(classroomInput.value)">
-          <option value="">Выберите аудиторию</option>
-          @for (classroom of classrooms(); track classroom.id) {
-            <option [value]="classroom.id">{{ classroom['number'] }}</option>
-          }
-        </select>
-      </label>
-    }
+    <button class="button primary" type="submit" [disabled]="loading()">Выполнить</button>
+  </form>
+
+  @if (catalogError() && (query() === 'teacher' || query() === 'classroom')) {
+    <p class="error" role="alert">{{ catalogError() }}</p>
   }
-  <button class="button primary" type="submit" [disabled]="loading()">Выполнить</button>
-</form>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
-@if (catalogError() && (query() === 'teacher' || query() === 'classroom')) {
-  <p class="error" role="alert">{{ catalogError() }}</p>
-}
-@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-
-@if (loading()) {
-  <p class="panel" role="status">Загрузка…</p>
-} @else if (rows(); as result) {
-  @if (result.length) {
-    <div class="table-wrap">
-      <table aria-label="Результаты запроса">
-        <thead>
-          <tr>
-            @for (field of fields(); track field.key) { <th scope="col">{{ field.label }}</th> }
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of result; track row.id) {
+  @if (loading()) {
+    <p class="list-message" role="status">Загрузка…</p>
+  } @else if (rows(); as result) {
+    @if (result.length) {
+      <div class="table-wrap">
+        <table aria-label="Результаты запроса">
+          <thead>
             <tr>
-              @for (field of fields(); track field.key) { <td>{{ value(row, field) }}</td> }
+              @for (field of fields(); track field.key) { <th scope="col">{{ field.label }}</th> }
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else {
-    <p class="panel">По запросу ничего не найдено.</p>
+          </thead>
+          <tbody>
+            @for (row of result; track row.id) {
+              <tr>
+                @for (field of fields(); track field.key) { <td>{{ value(row, field) }}</td> }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="list-message">По запросу ничего не найдено.</p>
+    }
   }
-}
+</div>
