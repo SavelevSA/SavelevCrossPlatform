@@ -38,7 +38,7 @@ public class ReportsController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = report.Id }, report);
     }
 
-    [HttpPut("{id:int}")]
+    /*[HttpPut("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, ReportDto request, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public class ReportsController : ControllerBase
                 BadRequest("Указаны несуществующие преподаватель, работа или аудитория."),
             _ => NoContent()
         };
-    }
+    }*/
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]

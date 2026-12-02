@@ -1,0 +1,45 @@
+<a class="back" [routerLink]="['/', resource]">← {{ definition.title }}</a>
+<h1>{{ id === null ? 'Добавление записи' : 'Редактирование записи № ' + id }}</h1>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (ready()) {
+  <form [formGroup]="form" (ngSubmit)="save()" class="panel form-layout editor">
+    @for (field of fields; track field.key) {
+      <div class="form-field">
+        <label [for]="field.key">{{ field.label }}{{ field.type === 'percent' ? ', %' : '' }}</label>
+        @if (field.catalog; as catalog) {
+          <select [id]="field.key" [formControlName]="field.key" required>
+            <option [ngValue]="null" disabled>Выберите значение</option>
+            @for (option of options(catalog); track option.id) {
+              <option [ngValue]="option.id">{{ catalogLabel(catalog, option) }}</option>
+            } @empty {
+              <option disabled>Справочник пуст</option>
+            }
+          </select>
+        } @else if (field.type === 'multiline' || field.type === 'list') {
+          <textarea [id]="field.key" [formControlName]="field.key" rows="4" [required]="!field.optional"
+            [attr.aria-describedby]="field.type === 'list' ? field.key + '-hint' : null"></textarea>
+          @if (field.type === 'list') {
+            <span class="hint" [id]="field.key + '-hint'">Каждое значение с новой строки.</span>
+          }
+        } @else if (field.type === 'percent') {
+          <input [id]="field.key" type="number" [formControlName]="field.key" min="0" max="100" step="any" required>
+        } @else {
+          <input [id]="field.key" [formControlName]="field.key" [attr.maxlength]="field.maxLength" required>
+        }
+        @if (fieldError(field); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+    }
+    <div class="actions">
+      <button class="button primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Сохранение…' : 'Сохранить' }}
+      </button>
+      <a [routerLink]="id === null ? ['/', resource] : ['/', resource, id]">Отмена</a>
+    </div>
+  </form>
+} @else if (!error()) {
+  <p class="panel" role="status">Загрузка…</p>
+}

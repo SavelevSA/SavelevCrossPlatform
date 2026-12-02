@@ -1,0 +1,31 @@
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" routerLink="/lab-works">
+      <img src="logo.svg" width="36" height="36" alt="">
+      Лабораторный журнал
+    </a>
+    <div class="account">
+      @if (auth.current; as session) {
+        <span>{{ session.username }} · {{ auth.isAdmin ? 'Администратор' : 'Пользователь' }}</span>
+        <button type="button" class="button" (click)="logout()">Выйти</button>
+      } @else {
+        <a class="button" routerLink="/login">Войти</a>
+      }
+    </div>
+  </div>
+  <nav class="container menu" aria-label="Основное меню">
+    <a routerLink="/lab-works" routerLinkActive="active">Лабораторные работы</a>
+    <a routerLink="/teachers" routerLinkActive="active">Преподаватели</a>
+    <a routerLink="/classrooms" routerLinkActive="active">Аудитории</a>
+    <a routerLink="/reports" routerLinkActive="active">Отчёты</a>
+    <a routerLink="/queries" routerLinkActive="active">Запросы</a>
+  </nav>
+</header>
+
+<main class="container main">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Кроссплатформенная разработка · Лабораторная работа</div>
+</footer>

@@ -1,0 +1,29 @@
+<section class="panel login">
+  <h1>Вход в журнал</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-layout">
+    <div class="form-field">
+      <label for="username">Логин</label>
+      <input id="username" formControlName="username" autocomplete="username" required
+        [attr.aria-describedby]="form.controls.username.touched && form.controls.username.invalid ? 'username-error' : null">
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <span class="field-error" id="username-error">Введите логин.</span>
+      }
+    </div>
+    <div class="form-field">
+      <label for="password">Пароль</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" required
+        [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null">
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error" id="password-error">Введите пароль.</span>
+      }
+    </div>
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+    <div class="actions">
+      <button class="button primary" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Вход…' : 'Войти' }}
+      </button>
+      <a routerLink="/lab-works">К списку работ</a>
+    </div>
+  </form>
+</section>

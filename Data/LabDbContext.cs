@@ -36,6 +36,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         modelBuilder.Entity<Report>(entity =>
         {
             entity.Property(item => item.DeviationPercent).HasPrecision(5, 2);
+            entity.Property(item => item.Students).HasColumnType("nvarchar(max)").IsRequired();
             entity.Property(item => item.Conclusion).HasMaxLength(300).IsRequired();
             entity.HasOne(item => item.Teacher).WithMany().HasForeignKey(item => item.TeacherId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(item => item.LabWork).WithMany().HasForeignKey(item => item.LabWorkId).OnDelete(DeleteBehavior.Restrict);

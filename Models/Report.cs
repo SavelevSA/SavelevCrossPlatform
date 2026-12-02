@@ -9,6 +9,7 @@ public class Report
     public LabWork LabWork { get; private set; } = null!;
     public int ClassroomId { get; private set; }
     public Classroom Classroom { get; private set; } = null!;
+    public List<string> Students { get; private set; } = [];
     public decimal DeviationPercent { get; private set; }
     public bool Passed { get; private set; }
     public string Conclusion { get; private set; } = string.Empty;
@@ -16,9 +17,11 @@ public class Report
 
     private Report() { }
 
-    public Report(int id, Teacher teacher, LabWork work, Classroom classroom, decimal deviationPercent)
+    public Report(int id, Teacher teacher, LabWork work, Classroom classroom, decimal deviationPercent, List<string>? students = null)
     {
         Id = id;
+        Students = students?.Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim()).ToList() ?? [];
         Recheck(teacher, work, classroom, deviationPercent);
     }
 

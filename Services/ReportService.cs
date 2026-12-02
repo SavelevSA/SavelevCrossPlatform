@@ -19,13 +19,13 @@ public class ReportService(LabDbContext context)
     {
         var (teacher, work, classroom) = await ResolveAsync(request, cancellationToken);
         if (teacher is null || work is null || classroom is null) return null;
-        var report = new Report(0, teacher, work, classroom, request.DeviationPercent);
+        var report = new Report(0, teacher, work, classroom, request.DeviationPercent, request.Students);
         context.Reports.Add(report);
         await context.SaveChangesAsync(cancellationToken);
         return report.ToDto();
     }
 
-    public async Task<ReportUpdateResult> UpdateAsync(int id, ReportDto request, CancellationToken cancellationToken)
+    /*public async Task<ReportUpdateResult> UpdateAsync(int id, ReportDto request, CancellationToken cancellationToken)
     {
         var report = await context.Reports.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
         if (report is null) return ReportUpdateResult.NotFound;
@@ -35,7 +35,7 @@ public class ReportService(LabDbContext context)
         report.Recheck(teacher, work, classroom, request.DeviationPercent);
         await context.SaveChangesAsync(cancellationToken);
         return ReportUpdateResult.Updated;
-    }
+    }*/
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
     {

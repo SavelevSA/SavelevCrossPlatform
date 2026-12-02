@@ -5,7 +5,6 @@ using SavelevCrossPlatform.Services;
 namespace SavelevCrossPlatform.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/queries")]
 public class QueriesController : ControllerBase
 {
@@ -20,6 +19,12 @@ public class QueriesController : ControllerBase
     public async Task<IActionResult> ReportDetails([FromQuery] bool? passed, CancellationToken cancellationToken)
     {
         return Ok(await _queries.ReportDetailsAsync(passed, cancellationToken));
+    }
+
+    [HttpGet("failed-student-reports")]
+    public async Task<IActionResult> FailedStudentReports(CancellationToken cancellationToken)
+    {
+        return Ok(await _queries.FailedStudentReportsAsync(cancellationToken));
     }
 
     [HttpGet("teachers/{teacherId:int}/works")]

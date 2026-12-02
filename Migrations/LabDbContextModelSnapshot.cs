@@ -109,6 +109,10 @@ namespace SavelevCrossPlatform.Migrations
                     b.Property<bool>("Passed")
                         .HasColumnType("bit");
 
+                    b.PrimitiveCollection<string>("Students")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("TeacherId")
                         .HasColumnType("int");
 

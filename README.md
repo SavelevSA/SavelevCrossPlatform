@@ -8,7 +8,7 @@
 dotnet run --launch-profile http
 ```
 
-Адрес API при запуске проекта и релизной сборки: `http://localhost:5000`. Порт задан в `appsettings.json` и профиле запуска `http`. В режиме разработки описание OpenAPI доступно по адресу `http://localhost:5000/openapi/v1.json`. Готовые запросы находятся в `SavelevCrossPlatform.http`; полная коллекция для Postman — в `postman/SavelevCrossPlatform.postman_collection.json`.
+Адрес API при запуске проекта и релизной сборки: `http://localhost:5000`. Порт задан в `appsettings.json` и профиле запуска `http`. При запуске через профиль `http` в браузере автоматически открывается Swagger UI: `http://localhost:5000/swagger`. В режиме разработки документ OpenAPI доступен по адресу `http://localhost:5000/openapi/v1.json`. Готовые запросы находятся в `SavelevCrossPlatform.http`; полная коллекция для Postman — в `postman/SavelevCrossPlatform.postman_collection.json`.
 
 Для запуска нужны .NET 10 и установленный SQL Server LocalDB (`MSSQLLocalDB`). Строка подключения находится в `appsettings.json` и при необходимости может быть изменена. Приложение автоматически применяет миграции из папки `Migrations`. Если отдельный справочник преподавателей, работ или аудиторий пуст, в него добавляются два примера; уже существующие записи сохраняются. База `MvcMovieContext` при этом не меняется.
 

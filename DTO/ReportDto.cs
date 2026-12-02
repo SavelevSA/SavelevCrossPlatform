@@ -16,6 +16,8 @@ public class ReportDto
     [Range(1, int.MaxValue)]
     public int ClassroomId { get; set; }
 
+    public List<string> Students { get; set; } = [];
+
     [Range(typeof(decimal), "0", "100")]
     public decimal DeviationPercent { get; set; }
 
@@ -31,6 +33,7 @@ public class ReportDto
         TeacherId = report.TeacherId;
         LabWorkId = report.LabWorkId;
         ClassroomId = report.ClassroomId;
+        Students = [.. report.Students];
         DeviationPercent = report.DeviationPercent;
         Passed = report.Passed;
         Conclusion = report.Conclusion;

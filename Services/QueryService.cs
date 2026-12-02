@@ -23,6 +23,23 @@ public class QueryService(LabDbContext context)
             .ToList();
     }
 
+    public async Task<List<FailedStudentReportDto>> FailedStudentReportsAsync(CancellationToken cancellationToken)
+    {
+        var reports = await context.Reports.AsNoTracking()
+            .Include(report => report.Teacher)
+            .Include(report => report.LabWork)
+            .Include(report => report.Classroom)
+            .Where(report => !report.Passed)
+            .ToListAsync(cancellationToken);
+
+        return reports.Where(report => report.Students.Count > 0)
+            .Select(report => new FailedStudentReportDto(
+                report.Id, [.. report.Students], report.Teacher.Name,
+                report.LabWork.Title, report.Classroom.Number,
+                report.DeviationPercent, report.Passed, report.Conclusion, report.CheckedAt))
+            .ToList();
+    }
+
     public async Task<List<TeacherWorkDto>?> TeacherWorksAsync(int teacherId, CancellationToken cancellationToken)
     {
         var teacher = await context.Teachers.AsNoTracking()
@@ -44,4 +61,5 @@ public class QueryService(LabDbContext context)
             .Select(work => new ClassroomWorkDto(classroom.Number, work.Title, work.Id))
             .ToList();
     }
+    
 }

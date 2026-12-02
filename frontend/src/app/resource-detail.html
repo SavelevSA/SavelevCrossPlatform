@@ -1,0 +1,21 @@
+<a class="back" [routerLink]="['/', resource]">← {{ definition.title }}</a>
+@if (row(); as item) {
+  <div class="page-heading">
+    <h1>{{ resource === 'reports' ? 'Отчёт № ' + item.id : value(item, definition.fields[0]) }}</h1>
+    @if (auth.isAdmin && resource !== 'reports') {
+      <a class="button primary" routerLink="edit">Изменить</a>
+    }
+  </div>
+  <dl class="panel details">
+    @for (field of definition.fields; track field.key) {
+      <div>
+        <dt>{{ field.label }}</dt>
+        <dd [class.multiline]="field.type === 'multiline'">{{ value(item, field) }}</dd>
+      </div>
+    }
+  </dl>
+} @else if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else {
+  <p class="panel" role="status">Загрузка…</p>
+}

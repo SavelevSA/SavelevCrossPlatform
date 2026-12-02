@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Diagnostics;
 using System.Text;
 using SavelevCrossPlatform.Data;
 using SavelevCrossPlatform.Services;
@@ -54,6 +55,24 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+
+    if (app.Configuration.GetValue<bool>("Swagger:OpenBrowser"))
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            var baseUrl = app.Configuration["Kestrel:Endpoints:Http:Url"] ?? "http://localhost:5000";
+            var swaggerUrl = $"{baseUrl.TrimEnd('/')}/swagger";
+            try
+            {
+                Process.Start(new ProcessStartInfo(swaggerUrl) { UseShellExecute = true });
+            }
+            catch (Exception exception)
+            {
+                app.Logger.LogWarning(exception, "Не удалось открыть Swagger UI в браузере: {Url}", swaggerUrl);
+            }
+        });
+    }
 }
 
 app.UseAuthentication();
